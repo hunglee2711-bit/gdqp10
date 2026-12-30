@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiểm tra HKI - GDQPAN 10 (Mã đề 106)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+    header { background: #1d4ed8; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .wrap { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+    .q { font-weight: 700; margin-bottom: 10px; }
+    label { display: block; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+    label.correct { background: #dcfce7; border-color: #16a34a; }
+    label.wrong { background: #fee2e2; border-color: #dc2626; }
+    .bar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #cbd5e1; padding: 12px 20px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    button { padding: 10px 18px; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; font-weight: 700; cursor: pointer; }
+    .note { font-size: 0.85rem; color: #92400e; background: #fef3c7; padding: 6px 10px; border-radius: 6px; margin-top: 6px; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><b>GDQPAN 10 – MÃ ĐỀ 106</b> (40 câu)</div>
+    <div id="timer">45:00</div>
+  </header>
+  <div class="wrap" id="app"></div>
+  <div class="bar">
+    <div id="score">Chưa nộp bài</div>
+    <div>
+      <button onclick="grade()">Nộp bài</button>
+      <button onclick="location.reload()" style="background:#475569">Làm lại</button>
+    </div>
+  </div>
+  <script>
+    const Q = [
+      ["Nội dung nào sau đây không thuộc nhiệm vụ cụ thể của công dân trong việc đấu tranh bảo vệ an ninh quốc gia và bảo đảm trật tự, an toàn xã hội?", ["Tố cáo hành vi xâm phạm ANQG, lợi ích Nhà nước, quyền và lợi ích hợp pháp.", "Giúp đỡ, tạo điều kiện cho cơ quan và người có trách nhiệm phòng ngừa, ngăn chặn.", "Phát hiện, cung cấp kịp thời thông tin, tài liệu cho cơ quan chuyên trách.", "Tự ý bắt giữ, giam cầm và xét xử người nghi ngờ vi phạm pháp luật tại nơi cư trú."], 3, ""],
+      ["Khái niệm \"Bảo đảm trật tự, an toàn xã hội\" là", ["Hoạt động phát hiện, ngăn chặn, đấu tranh phòng chống các loại tội phạm và vi phạm TTATXH.", "Hoạt động phòng ngừa, phát hiện, ngăn chặn, đấu tranh chống tội phạm và vi phạm pháp luật về TTATXH.", "Hoạt động phòng chống, bảo vệ cuộc sống ấm no, hạnh phúc cho người dân.", "Bảo đảm trật tự xã hội, an toàn địa phương."], 1, ""],
+      ["Nội dung các văn bản quy phạm pháp luật về TTATGT điều chỉnh các hoạt động giao thông trên những loại hình nào?", ["Đường bộ, đường sắt, đường thuỷ và đường phòng không.", "Đường bộ, đường sắt, đường hàng không và đường cao tốc.", "Đường bộ, đường sắt, đường thuỷ và đường hàng không.", "Đường bộ, đường sắt, đường thuỷ nội địa, đường biển, đường hàng không."], 3, ""],
+      ["Lực lượng nào giữ vai trò nòng cốt bảo vệ độc lập, chủ quyền, thống nhất toàn vẹn lãnh thổ; phối hợp bảo vệ ANQG và TTATXH?", ["Quân đội nhân dân.", "Lực lượng an ninh cơ sở.", "Công an nhân dân.", "Cảnh sát cơ động."], 2, ""],
+      ["Điều bao nhiêu của Hiến pháp quy định nghĩa vụ tham gia bảo vệ ANQG, TTATXH và chấp hành quy tắc sinh hoạt công cộng?", ["Điều 47.", "Điều 44.", "Điều 46.", "Điều 45."], 3, ""],
+      ["Trường PTDTBT Tiểu học và THCS Marie Curie – Mèo Vạc do ai xây tặng?", ["Đỗ Thị Kim Liên (Shark Liên).", "Nhà giáo Nguyễn Xuân Khang (Chủ tịch HĐ Trường Marie Curie Hà Nội).", "Cộng đồng kiều bào.", "Phạm Nhật Vượng (VinGroup)."], 1, ""],
+      ["Cụ Huỳnh Thúc Kháng từng giữ chức vụ, vai trò gì với nước VNDCCH năm 1946?", ["Bộ trưởng Bộ Quốc phòng, Bộ trưởng Bộ Nội vụ.", "Bộ trưởng Bộ Ngoại giao, Chủ tịch nước.", "Bộ trưởng Bộ Nội vụ và Quyền Chủ tịch nước.", "Bộ trưởng Bộ Nội vụ và Chủ tịch nước."], 2, ""],
+      ["Hoạt động phòng ngừa, phát hiện, đấu tranh, ngăn chặn làm thất bại các hoạt động xâm phạm ANQG gọi là gì?", ["Bảo vệ an ninh quốc gia.", "Bảo đảm trật tự, an toàn xã hội.", "Xây dựng nền quốc phòng toàn dân.", "Giữ gìn an ninh trật tự cơ sở."], 0, ""],
+      ["Nhóm biển báo hình tròn, nền xanh lam, hình vẽ trắng đặc trưng cho hiệu lệnh là nhóm nào?", ["Biển báo phụ.", "Biển báo nguy hiểm.", "Biển báo cấm.", "Biển báo hiệu lệnh."], 3, ""],
+      ["Pháp luật về trật tự an toàn giao thông do cơ quan nào ban hành?", ["Quốc hội.", "Bộ Công an.", "Nhà nước.", "Chính phủ."], 2, ""],
+      ["Khi tham gia giao thông đường thuỷ nội địa, phải tuân theo hướng dẫn của ai?", ["Tiếp viên trưởng.", "Hành khách đi cùng.", "Cảnh sát đường thuỷ.", "Thuyền viên, người lái phương tiện."], 3, ""],
+      ["Học sinh đủ bao nhiêu tuổi trở lên được điều khiển xe gắn máy dưới 50 cm³?", ["Đủ 14 tuổi.", "Đủ 18 tuổi.", "Đủ 16 tuổi.", "Đủ 15 tuổi."], 2, ""],
+      ["Thông tin nào thuộc nhóm \"bí mật cá nhân\" (Bài 6)?", ["Sở thích, trường học, lớp học.", "Địa chỉ liên hệ, email, số điện thoại.", "Họ tên, ngày sinh, nghề nghiệp, chức danh.", "Hồ sơ y tế, hồ sơ nộp thuế, số thẻ BHYT, số thẻ tín dụng."], 3, ""],
+      ["Khi đi máy bay, phải tuyệt đối tuân thủ hướng dẫn của ai?", ["Cơ trưởng chuyến bay.", "Nhân viên an ninh sân bay.", "Nữ tiếp viên hàng không.", "Tiếp viên hàng không."], 3, ""],
+      ["Phát hiện thông tin gây nguy hại cho trẻ em trên mạng, doanh nghiệp phối hợp với lực lượng nào?", ["Lực lượng chuyên trách bảo vệ an ninh mạng thuộc Bộ Công an.", "Bộ GD&ĐT.", "Hội Bảo vệ quyền trẻ em VN.", "Bộ TT&TT."], 0, ""],
+      ["Phương hướng xây dựng QĐND Việt Nam trong giai đoạn cách mạng mới là", ["Cách mạng, chính quy, tinh nhuệ, hiện đại.", "Cách mạng, chính quy, tinh nhuệ.", "Cách mạng, chính quy, tinh nhuệ, từng bước hiện đại, đánh bại mọi kẻ thù.", "Cách mạng, chính quy, tinh nhuệ, từng bước hiện đại."], 3, ""],
+      ["Sự ổn định, phát triển bền vững của chế độ XHCN và Nhà nước, bất khả xâm phạm lãnh thổ gọi là gì?", ["An ninh quốc gia.", "An toàn thông tin quốc gia.", "Trật tự, an toàn xã hội.", "Quốc phòng toàn dân."], 0, ""],
+      ["Hành vi trái pháp luật, có lỗi do pháp luật TTATGT quy định gọi là gì?", ["Vi phạm quy tắc sinh hoạt công cộng.", "Tội phạm giao thông.", "Vi phạm pháp luật về TTATGT (bị che mép ảnh).", "Vi phạm kỉ luật giao thông."], 2, "Cần đối chiếu lại bản gốc vì mép ảnh bị cắt."],
+      ["Luật An ninh mạng số 116/2025/QH15 (10/12/2025) gồm bao nhiêu chương, điều?", ["7 chương, 43 điều.", "8 chương, 45 điều.", "7 chương, 51 điều.", "8 chương, 46 điều."], 3, "Không chắc/lưu ý đề: thực tế Luật 116/2025/QH15 gồm 8 chương, 58 điều; đề không có lựa chọn đó."],
+      ["Ngày hội toàn dân bảo vệ an ninh Tổ quốc là", ["22/12 hàng năm.", "27/7 hàng năm.", "19/8 hàng năm.", "24/12 hàng năm."], 2, ""],
+      ["Biển báo tam giác đều, viền đỏ, nền vàng, hình đen báo nguy hiểm là nhóm nào?", ["Biển báo nguy hiểm.", "Biển báo hiệu lệnh.", "Biển báo cấm.", "Biển báo chỉ dẫn."], 0, ""],
+      ["Xác định hành vi vi phạm pháp luật TTATGT cần xem xét bao nhiêu dấu hiệu cơ bản?", ["5 dấu hiệu.", "3 dấu hiệu.", "4 dấu hiệu.", "2 dấu hiệu."], 1, "Cần đối chiếu lại SGK / đáp án giáo viên."],
+      ["Môi trường cung cấp, truyền đưa, thu thập, xử lí, lưu trữ thông tin qua mạng gọi là gì?", ["Mạng xã hội.", "Mạng.", "Không gian vũ trụ.", "Hệ thống dữ liệu quốc gia."], 1, "Cần đối chiếu lại từ khóa theo đề/SGK."],
+      ["Đi bộ trên đường không có hè phố, lề đường thì đi thế nào?", ["Thành hàng ngang sát mép.", "Sát mép đường bên phải theo chiều đi.", "Sát mép đường bên trái theo chiều đi.", "Giữa lòng đường."], 1, ""],
+      ["Chức năng chính của Quân đội là gì?", ["Truy bắt tội phạm, chiến đấu bảo vệ tài sản.", "Giúp dân, chiến đấu, lao động sản xuất.", "Chiến đấu, công tác, lao động sản xuất.", "Công tác, chiến đấu."], 2, ""],
+      ["Theo Hình 6.3 (SGK trang 34), có bao nhiêu cách bảo mật thông tin cá nhân?", ["9 cách.", "6 cách.", "7 cách.", "8 cách."], 2, "Cần đối chiếu trực tiếp Hình 6.3 SGK trang 34."],
+      ["Bảo vệ ANQG và bảo đảm TTATXH là trách nhiệm của ai?", ["Cơ quan chuyên trách.", "Cán bộ, công chức, viên chức.", "Toàn Đảng, toàn quân và toàn dân ta.", "Riêng Công an và Quân đội."], 2, ""],
+      ["Ngày hội quốc phòng toàn dân là", ["19/8 hàng năm.", "24/12 hàng năm.", "27/7 hàng năm.", "22/12 hàng năm."], 3, ""],
+      ["Tên thật nữ dân quân trong ảnh \"O du kích nhỏ\" của Phan Thoan là", ["Nguyễn Thị Định.", "Nguyễn Thị Kim Lai.", "Võ Thị Sáu.", "Vũ Thị Tuyển."], 1, ""],
+      ["Giao đường bộ – đường sắt không rào chắn/đèn/chuông, dừng cách ray gần nhất tối thiểu bao nhiêu mét?", ["3 m.", "10 m.", "5 m.", "7 m."], 2, "Đối chiếu lại tài liệu ôn của trường."],
+      ["Mật khẩu mạnh nên có ít nhất bao nhiêu kí tự?", ["Ít nhất 10.", "Ít nhất 12.", "Ít nhất 8.", "Ít nhất 6."], 1, "Mép phải ảnh khuất một phần; kiểm tra lại theo SGK."],
+      ["Nhóm dữ liệu nào thuộc \"Bí mật cá nhân\" cần bảo vệ nghiêm ngặt?", ["Họ tên, ngày sinh, chức danh, email.", "Hồ sơ y tế, hồ sơ nộp thuế, số thẻ BHYT, số thẻ tín dụng.", "SĐT, nghề nghiệp, quê quán, trường.", "Ảnh ngoại khoá đăng bản tin."], 1, ""],
+      ["Hứa Minh Đạt, Quách Ngọc Tuyên, Hiếu Hiền... bị bắt vì tội danh gì?", ["Đưa hoặc sử dụng trái phép thông tin mạng máy tính, mạng viễn thông.", "Vi phạm bản quyền sở hữu trí tuệ.", "Sản xuất phim ca nhạc \"Bạn và bè\".", "Cổ xúy bạo lực, lối sống giang hồ."], 0, ""],
+      ["Chiến lược các thế lực thù địch thực hiện nhằm xoá bỏ vai trò lãnh đạo của Đảng là", ["\"Diễn biến hoà bình\".", "Chiến tranh đơn phương.", "Bao vây, cấm vận kinh tế.", "Chiến tranh cục bộ."], 0, ""],
+      ["Lái xe có nồng độ cồn gây tai nạn, yếu tố \"có lỗi\" xác định trên cơ sở nào?", ["Nhận thức được nguy hiểm, bị cấm nhưng vẫn cố ý hoặc vô ý để mặc hậu quả.", "Chỉ khi không có giấy phép lái xe.", "Mức độ thiệt hại thực tế.", "Có mua bảo hiểm TNDS hay không."], 0, ""],
+      ["Giao đường bộ – đường sắt có đèn, rào chắn, chuông chỉ được đi qua khi nào?", ["Chuông ngừng dù đèn đỏ còn sáng.", "Đèn đỏ gần tắt, rào chắn chưa mở hết.", "Đèn đỏ đã tắt, rào chắn mở hết và chuông ngừng.", "Đèn đỏ chưa tắt, rào chắn mở hết."], 2, ""],
+      ["Ngoài mật khẩu cần thêm OTP/vân tay khi đăng nhập gọi là gì?", ["Mã hoá đầu cuối.", "Xác thực 1 lớp.", "Đăng xuất từ xa.", "Chế độ xác thực 2 yếu tố."], 3, ""],
+      ["Mật khẩu đáp ứng tốt nhất tiêu chuẩn mạnh theo Hình 6.3 SGK là", ["NguyenVanAn@@!!", "Hao@_2026!jc", "huynhthuckhang@2026", "1234Hn56789012"], 1, ""],
+      ["Trạng thái xã hội có trật tự, kỉ cương trên cơ sở pháp luật và đạo đức gọi là gì?", ["Kỉ cương xã hội.", "Trật tự, an toàn xã hội.", "An ninh chính trị nội bộ.", "An ninh quốc gia."], 1, ""],
+      ["Lực lượng nòng cốt bảo vệ ANQG, TTATXH, Đảng, Nhà nước, phòng chống tội phạm là", ["Dân quân tự vệ.", "Quân đội nhân dân.", "Bộ đội biên phòng.", "Công an nhân dân."], 3, ""]
+    ];
+    const L = ["A","B","C","D"], app = document.getElementById("app");
+    Q.forEach(([q, opts, ans, note], i) => {
+      const d = document.createElement("div"); d.className = "card";
+      d.innerHTML = `<div class="q">Câu ${i+1}. ${q}</div>` + opts.map((o, j) =>
+        `<label id="l${i}_${j}"><input type="radio" name="q${i}" value="${j}"> <b>${L[j]}.</b> ${o}</label>`
+      ).join("") + (note ? `<div class="note" id="n${i}">Lưu ý: ${note}</div>` : "");
+      app.appendChild(d);
+    });
+    let t = 2700;
+    const iv = setInterval(() => {
+      if (--t <= 0) { grade(); return; }
+      document.getElementById("timer").textContent = `${String(t/60|0).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+    }, 1000);
+    function grade() {
+      clearInterval(iv);
+      let c = 0;
+      Q.forEach(([, , ans, note], i) => {
+        const sel = document.querySelector(`input[name="q${i}"]:checked`);
+        document.getElementById(`l${i}_${ans}`).classList.add("correct");
+        if (sel) {
+          const v = +sel.value;
+          if (v === ans) c++; else document.getElementById(`l${i}_${v}`).classList.add("wrong");
+        }
+        if (note) document.getElementById(`n${i}`).style.display = "block";
+      });
+      document.getElementById("score").textContent = `Điểm: ${(c/Q.length*10).toFixed(2)} / 10 (${c}/${Q.length})`;
+    }
+  </script>
+</body>
+</html>
